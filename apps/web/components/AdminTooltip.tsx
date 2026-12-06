@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -19,9 +20,38 @@ type AdminTooltipProps = {
   className?: string;
 };
 
+const VIEW_MARGIN = 8;
+
+function placeBubble(
+  root: HTMLElement,
+  bubble: HTMLElement,
+  aboveClass: string,
+  belowClass: string
+) {
+  const rootRect = root.getBoundingClientRect();
+  const height = bubble.offsetHeight;
+  const width = bubble.offsetWidth;
+  const spaceAbove = rootRect.top - VIEW_MARGIN;
+  const spaceBelow = window.innerHeight - rootRect.bottom - VIEW_MARGIN;
+  const below = spaceAbove < height + 6 && spaceBelow > spaceAbove;
+
+  bubble.classList.toggle(aboveClass, !below);
+  bubble.classList.toggle(belowClass, below);
+
+  const centerX = rootRect.left + rootRect.width / 2;
+  let left = centerX - width / 2;
+  let shift = 0;
+  if (left < VIEW_MARGIN) shift = VIEW_MARGIN - left;
+  left += shift;
+  if (left + width > window.innerWidth - VIEW_MARGIN) {
+    shift -= left + width - (window.innerWidth - VIEW_MARGIN);
+  }
+  bubble.style.setProperty('--tip-shift', `${shift}px`);
+}
+
 /**
  * Compact “?” tip for Admin Studio. Opens on hover and focus; closes on leave,
- * blur, Escape, or outside click.
+ * blur, Escape, or outside click. Flips and shifts to stay in the viewport.
  */
 export default function AdminTooltip({
   label,
@@ -31,6 +61,7 @@ export default function AdminTooltip({
 }: AdminTooltipProps) {
   const tipId = useId();
   const rootRef = useRef<HTMLSpanElement>(null);
+  const bubbleRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -48,6 +79,31 @@ export default function AdminTooltip({
       document.removeEventListener('pointerdown', onPointerDown);
     };
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const root = rootRef.current;
+    const bubble = bubbleRef.current;
+    if (!root || !bubble) return;
+
+    function place() {
+      if (!rootRef.current || !bubbleRef.current) return;
+      placeBubble(
+        rootRef.current,
+        bubbleRef.current,
+        styles.tipBubbleAbove,
+        styles.tipBubbleBelow
+      );
+    }
+
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open, label]);
 
   const ariaAbout = about ? `About ${about}` : 'More info';
 
@@ -76,7 +132,12 @@ export default function AdminTooltip({
         ?
       </button>
       {open ? (
-        <span id={tipId} role="tooltip" className={styles.tipBubble}>
+        <span
+          ref={bubbleRef}
+          id={tipId}
+          role="tooltip"
+          className={`${styles.tipBubble} ${styles.tipBubbleAbove}`}
+        >
           {label}
         </span>
       ) : null}

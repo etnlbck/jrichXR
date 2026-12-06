@@ -44,5 +44,5 @@ export function samplePieceList(parts: SamplePiecePart[]): string {
 
 export function samplePieceMessage(parts: SamplePiecePart[]): string | null {
   if (parts.length === 0) return null;
-  return `Still using the Untitled No. 7 sample ${samplePieceList(parts)}. Visitors will see that sculpture until you replace it.`;
+  return `Still using sample ${samplePieceList(parts)}. Visitors will see those assets until you replace them.`;
 }

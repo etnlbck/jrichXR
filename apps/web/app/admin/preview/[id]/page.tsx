@@ -44,9 +44,9 @@ export default async function AdminPreviewPage({
   const isSeed = id === DEFAULT_EXPERIENCE_ID;
   const sample = !isSeed && samplePieceParts(draft.experience).length > 0;
   const barMessage = isSeed
-    ? 'Untitled No. 7 draft. Visitors open the published piece on a phone.'
+    ? 'Sample draft. Visitors open the published piece on a phone.'
     : sample
-      ? 'This is still the Untitled No. 7 sample. Visitors see it on a phone after you publish.'
+      ? 'This draft still uses sample files. Visitors see it on a phone after you publish.'
       : 'Draft preview. Visitors see this on a phone after you publish.';
 
   return (

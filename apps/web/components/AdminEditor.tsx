@@ -807,7 +807,7 @@ export default function AdminEditor({
             about="Print marker"
             label={
               sampleParts.includes('marker')
-                ? 'Prints the marker image. This draft still uses the Untitled No. 7 sample marker.'
+                ? 'Prints the marker image. This draft still uses the sample marker.'
                 : 'Printable image target for this piece. Place it beside the work, then aim the phone at it.'
             }
           >
@@ -939,7 +939,7 @@ export default function AdminEditor({
             <p className={styles.status}>
               {isSeedExperience
                 ? 'Reset replaces the draft with the repo seed.'
-                : 'Reset replaces the draft with a fresh Untitled No. 7 clone. Archive hides the piece from visitors.'}
+                : 'Reset replaces the draft with a fresh template clone. Archive hides the piece from visitors.'}
             </p>
             <div className={styles.actions}>
               <button
@@ -950,7 +950,7 @@ export default function AdminEditor({
                   const ok = confirm(
                     isSeedExperience
                       ? 'Replace draft with repo seed?'
-                      : 'Replace draft with a fresh Untitled No. 7 clone?'
+                      : 'Replace draft with a fresh template clone?'
                   );
                   if (ok) void seed(true);
                 }}

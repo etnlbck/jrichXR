@@ -51,10 +51,10 @@ export default function StartChecklist({
           <div>
             <p>
               {isSeed
-                ? 'This is Untitled No. 7, the studio sample.'
+                ? 'This is the studio sample piece.'
                 : sample
-                  ? `This draft still uses the Untitled No. 7 sample ${samplePieceList(parts)}. Replace those files before you treat it as your work.`
-                  : 'The model, marker, and narration are no longer the Untitled No. 7 sample.'}
+                  ? `This draft still uses sample ${samplePieceList(parts)}. Replace those files before you treat it as your work.`
+                  : 'The model, marker, and narration are no longer the sample files.'}
             </p>
             {sample && !isSeed && (
               <button type="button" className={styles.btn} onClick={onOpenAssets}>

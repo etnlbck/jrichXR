@@ -301,8 +301,8 @@ export default function AdminList() {
           {isEmpty ? 'Start a piece' : 'New experience'}
         </h2>
         <p className={styles.status}>
-          Starts from the Untitled No. 7 sample. Replace the model and marker
-          before you publish it as your own. Visitors open it at{' '}
+          Starts with sample files you can replace. Swap in your model and
+          marker before you publish. Visitors open it at{' '}
           <code>/e/{id || 'your-link'}</code> after you publish.
         </p>
         <form onSubmit={(e) => void onCreate(e)}>
