@@ -4,7 +4,10 @@ import ArExperience from '@/components/ArExperience';
 import { requireArtist } from '@/lib/artist-access';
 import { getArtistBrand } from '@/lib/brand-store';
 import { buildAppConfig } from '@/lib/config';
-import { parseExperienceId } from '@/lib/experience-id';
+import {
+  DEFAULT_EXPERIENCE_ID,
+  parseExperienceId,
+} from '@/lib/experience-id';
 import {
   canEditExperience,
   getExperienceAccess,
@@ -38,16 +41,18 @@ export default async function AdminPreviewPage({
     draft.experience,
     access ? await getArtistBrand(access.ownerUserId) : {}
   );
-  const sample = samplePieceParts(draft.experience).length > 0;
+  const isSeed = id === DEFAULT_EXPERIENCE_ID;
+  const sample = !isSeed && samplePieceParts(draft.experience).length > 0;
+  const barMessage = isSeed
+    ? 'Untitled No. 7 draft. Visitors open the published piece on a phone.'
+    : sample
+      ? 'This is still the Untitled No. 7 sample. Visitors see it on a phone after you publish.'
+      : 'Draft preview. Visitors see this on a phone after you publish.';
 
   return (
     <>
       <div className={styles.bar}>
-        <p>
-          {sample
-            ? 'This is still the Untitled No. 7 sample. Visitors see it on a phone after you publish.'
-            : 'Draft preview. Visitors see this on a phone after you publish.'}
-        </p>
+        <p>{barMessage}</p>
         <Link href={`/admin/${id}`}>Back to editor</Link>
       </div>
       <ArExperience

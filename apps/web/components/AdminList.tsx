@@ -191,18 +191,22 @@ export default function AdminList() {
                 : 'Your experiences — draft, publish, and create XR packages'}
           </p>
         </div>
-        <button
-          type="button"
-          className={styles.btnPrimary}
-          onClick={() => {
-            document
-              .getElementById('new-experience')
-              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            document.getElementById('exp-title')?.focus({ preventScroll: true });
-          }}
-        >
-          New experience
-        </button>
+        {!isEmpty && (
+          <button
+            type="button"
+            className={styles.btnPrimary}
+            onClick={() => {
+              document
+                .getElementById('new-experience')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              document
+                .getElementById('exp-title')
+                ?.focus({ preventScroll: true });
+            }}
+          >
+            New experience
+          </button>
+        )}
       </div>
 
       {blobConfigured === false && (
