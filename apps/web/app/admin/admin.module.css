@@ -639,3 +639,100 @@
   height: 3.6rem;
   width: auto;
 }
+
+.kindList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kindList legend {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--a-fg-rgb) / 0.55);
+  margin-bottom: 0.35rem;
+}
+
+.kindOption {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  row-gap: 0.15rem;
+  align-items: center;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgb(var(--a-fg-rgb) / 0.15);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.kindOption:has(:focus-visible) {
+  outline: 2px solid var(--a-accent);
+  outline-offset: 2px;
+}
+
+.kindOption:has(:checked) {
+  border-color: rgb(var(--a-accent-rgb) / 0.7);
+}
+
+.kindOption input {
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+
+.kindName {
+  font-weight: 600;
+}
+
+.kindHint {
+  font-size: 0.85rem;
+  color: rgb(var(--a-fg-rgb) / 0.65);
+}
+
+.textBtn {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--a-accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.checklist ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.checklist li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.checklist p {
+  margin: 0 0 0.55rem;
+}
+
+.stepState {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(var(--a-fg-rgb) / 0.55);
+  padding-top: 0.15rem;
+}

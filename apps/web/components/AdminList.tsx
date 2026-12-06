@@ -5,7 +5,12 @@ import { useRouter } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import AdminTooltip, { FieldLabel } from '@/components/AdminTooltip';
 import styles from '@/app/admin/admin.module.css';
-import { DEFAULT_EXPERIENCE_ID, visitorArPath } from '@/lib/experience-id';
+import {
+  DEFAULT_EXPERIENCE_ID,
+  isValidExperienceId,
+  slugFromTitle,
+  visitorArPath,
+} from '@/lib/experience-id';
 import { formatPublishedAt } from '@/lib/format';
 
 type ExperienceIndexItem = {
@@ -26,11 +31,14 @@ export default function AdminList() {
   const router = useRouter();
   const [items, setItems] = useState<ExperienceIndexItem[]>([]);
   const [blobConfigured, setBlobConfigured] = useState<boolean | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [title, setTitle] = useState('');
   const [id, setId] = useState('');
+  const [slugEdited, setSlugEdited] = useState(false);
+  const [showSlug, setShowSlug] = useState(false);
   const [kind, setKind] = useState<'mural' | 'experience'>('mural');
 
   const refresh = useCallback(async () => {
@@ -55,10 +63,12 @@ export default function AdminList() {
         setBlobConfigured(data.blobConfigured === true);
         setIsAdmin(data.isAdmin === true);
         setItems(data.experiences ?? []);
+        setLoaded(true);
       })
       .catch((err) => {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'Load failed');
+          setLoaded(true);
         }
       });
     return () => {
@@ -159,6 +169,14 @@ export default function AdminList() {
 
   const active = items.filter((item) => item.archived !== true);
   const archived = items.filter((item) => item.archived === true);
+  const isEmpty = loaded && error === null && active.length === 0;
+  const slugFieldVisible =
+    showSlug || (title.trim().length > 0 && !isValidExperienceId(id));
+
+  function onTitleChange(value: string) {
+    setTitle(value);
+    if (!slugEdited) setId(slugFromTitle(value));
+  }
 
   return (
     <div className={styles.shell}>
@@ -166,9 +184,11 @@ export default function AdminList() {
         <div>
           <h1 className={styles.brand}>Experiences</h1>
           <p className={styles.sub}>
-            {isAdmin
-              ? 'Studio admin — all experiences'
-              : 'Your experiences — draft, publish, and create XR packages'}
+            {isEmpty
+              ? 'Name a piece, look at it in 3D, then publish to open it on a phone.'
+              : isAdmin
+                ? 'Studio admin — all experiences'
+                : 'Your experiences — draft, publish, and create XR packages'}
           </p>
         </div>
         <button
@@ -197,8 +217,9 @@ export default function AdminList() {
         </p>
       )}
 
+      {!isEmpty && (
       <section className={styles.panel}>
-        {items.length === 0 && blobConfigured === null ? (
+        {!loaded ? (
           <p className={styles.status}>Loading…</p>
         ) : (
           active.map((item) => (
@@ -265,70 +286,103 @@ export default function AdminList() {
           ))
         )}
       </section>
+      )}
 
       <section
         id="new-experience"
         className={styles.panel}
-        style={{ marginTop: '2rem', scrollMarginTop: '4rem' }}
+        style={{ marginTop: isEmpty ? 0 : '2rem', scrollMarginTop: '4rem' }}
       >
-        <h2 className={styles.sectionTitle}>New experience</h2>
+        <h2 className={styles.sectionTitle}>
+          {isEmpty ? 'Start a piece' : 'New experience'}
+        </h2>
         <p className={styles.status}>
-          Clones the Untitled No. 7 package. Visitors open it at{' '}
-          <code>/e/&#123;slug&#125;</code> after you publish. Choose{' '}
-          <strong>mural</strong> for finished↔raw morph, or{' '}
-          <strong>experience</strong> for a marker scene without morph chrome.
+          Starts from the Untitled No. 7 sample. Replace the model and marker
+          before you publish it as your own. Visitors open it at{' '}
+          <code>/e/{id || 'your-link'}</code> after you publish.
         </p>
         <form onSubmit={(e) => void onCreate(e)}>
+          <fieldset className={styles.kindList}>
+            <legend>What are you showing?</legend>
+            <label className={styles.kindOption}>
+              <input
+                type="radio"
+                name="exp-kind"
+                value="mural"
+                checked={kind === 'mural'}
+                onChange={() => setKind('mural')}
+              />
+              <span className={styles.kindName}>Sculpture that morphs</span>
+              <span className={styles.kindHint}>
+                A finished form and a raw form. Tap to morph between them.
+              </span>
+            </label>
+            <label className={styles.kindOption}>
+              <input
+                type="radio"
+                name="exp-kind"
+                value="experience"
+                checked={kind === 'experience'}
+                onChange={() => setKind('experience')}
+              />
+              <span className={styles.kindName}>Scene on a marker</span>
+              <span className={styles.kindHint}>
+                A marker scene without the morph.
+              </span>
+            </label>
+          </fieldset>
           <div className={styles.field}>
             <label htmlFor="exp-title">Title</label>
             <input
               id="exp-title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => onTitleChange(e.target.value)}
               required
             />
           </div>
-          <div className={styles.field}>
-            <FieldLabel
-              htmlFor="exp-id"
-              tip="URL id for /e/{slug}. Lowercase letters, numbers, and hyphens only."
-            >
-              Slug
-            </FieldLabel>
-            <input
-              id="exp-id"
-              value={id}
-              onChange={(e) => setId(e.target.value.toLowerCase().trim())}
-              pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-              placeholder="obsidian-altar"
-              required
-            />
-          </div>
-          <div className={styles.field}>
-            <FieldLabel
-              htmlFor="exp-kind"
-              tip="mural includes finished↔raw morph chrome. experience is a marker scene without morph. Choose carefully — it shapes the package."
-            >
-              Kind
-            </FieldLabel>
-            <select
-              id="exp-kind"
-              value={kind}
-              onChange={(e) =>
-                setKind(e.target.value === 'experience' ? 'experience' : 'mural')
-              }
-            >
-              <option value="mural">mural — sculpture morph</option>
-              <option value="experience">experience — no morph</option>
-            </select>
-          </div>
+          <p className={styles.status}>
+            Public link <code>/e/{id || '…'}</code>
+            {!slugFieldVisible && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className={styles.textBtn}
+                  onClick={() => setShowSlug(true)}
+                >
+                  Edit link
+                </button>
+              </>
+            )}
+          </p>
+          {slugFieldVisible && (
+            <div className={styles.field}>
+              <FieldLabel
+                htmlFor="exp-id"
+                tip="URL id for /e/{slug}. Lowercase letters, numbers, and hyphens only."
+              >
+                Link
+              </FieldLabel>
+              <input
+                id="exp-id"
+                value={id}
+                onChange={(e) => {
+                  setSlugEdited(true);
+                  setId(e.target.value.toLowerCase().trim());
+                }}
+                pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                placeholder="obsidian-altar"
+                required
+              />
+            </div>
+          )}
           <div className={styles.actions}>
             <button
               className={styles.btnPrimary}
               type="submit"
-              disabled={busy || blobConfigured === false}
+              disabled={busy || blobConfigured === false || !isValidExperienceId(id)}
             >
-              {busy ? 'Creating…' : 'Create'}
+              {busy ? 'Creating…' : isEmpty ? 'Start this piece' : 'Create'}
             </button>
           </div>
         </form>

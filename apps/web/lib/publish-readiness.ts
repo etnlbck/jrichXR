@@ -3,6 +3,7 @@ import {
   mediaImageNodes,
   type GalleryExperience,
 } from '@jrichforms/experience';
+import { samplePieceMessage, samplePieceParts } from '@/lib/sample-piece';
 
 export type ReadinessLevel = 'ok' | 'warn' | 'block';
 
@@ -40,6 +41,15 @@ export function getPublishReadiness(
       code: 'placeholder_cube',
       level: 'warn',
       message: 'Placeholder cube is on',
+    });
+  }
+
+  const sampleMessage = samplePieceMessage(samplePieceParts(experience));
+  if (sampleMessage) {
+    items.push({
+      code: 'sample_piece',
+      level: 'warn',
+      message: sampleMessage,
     });
   }
 

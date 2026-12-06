@@ -21,6 +21,7 @@ import {
 } from '@jrichforms/experience';
 import AdminTooltip, { FieldLabel } from '@/components/AdminTooltip';
 import BrandFields from '@/components/BrandFields';
+import StartChecklist from '@/components/StartChecklist';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -42,6 +43,7 @@ import {
 import { colorLuminance, PIN_COLOR_PRESETS } from '@/lib/pin-color';
 import { newPinId, PIN_FORM_LABEL } from '@/lib/pins';
 import { getPublishReadiness } from '@/lib/publish-readiness';
+import { samplePieceParts } from '@/lib/sample-piece';
 
 /** Matches the `.pinLayout` two-column breakpoint in admin.module.css. */
 const SINGLE_COLUMN_QUERY = '(max-width: 899px)';
@@ -706,6 +708,8 @@ export default function AdminEditor({
       ? 'Unsaved changes'
       : (message ?? 'All changes saved');
   const readiness = getPublishReadiness(experience);
+  const sampleParts = samplePieceParts(experience);
+  const published = status?.hasPublished === true;
   const TABS = ALL_TABS.filter(([id]) => {
     if (experience.kind === 'experience' && id === 'provenance') return false;
     return true;
@@ -777,21 +781,35 @@ export default function AdminEditor({
         </div>
         <div className={styles.actions}>
           <AdminTooltip
-            about="Preview in AR"
-            label="Opens the public AR URL. You see the last published package, not unsaved draft edits."
+            about="Look in 3D"
+            label="Opens the last saved draft on this computer. Visitors see the piece on a phone after you publish."
           >
-            <a
-              className={styles.btn}
-              href={visitorArPath(experienceId)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Preview in AR
+            <a className={styles.btn} href={`/admin/preview/${experienceId}`}>
+              Look in 3D
             </a>
           </AdminTooltip>
+          {published && (
+            <AdminTooltip
+              about="Open published"
+              label="The live public URL. Visitors see this package, not unsaved draft edits."
+            >
+              <a
+                className={styles.btn}
+                href={visitorArPath(experienceId)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open published
+              </a>
+            </AdminTooltip>
+          )}
           <AdminTooltip
             about="Print marker"
-            label="Printable image target for this piece. Place it beside the work, then aim the phone at it."
+            label={
+              sampleParts.includes('marker')
+                ? 'Prints the marker image. This draft still uses the Untitled No. 7 sample marker.'
+                : 'Printable image target for this piece. Place it beside the work, then aim the phone at it.'
+            }
           >
             <a
               className={styles.btn}
@@ -856,6 +874,17 @@ export default function AdminEditor({
       {activeTab === 'overview' && (
         <section className={styles.panel}>
           <h2 className={styles.sectionTitle}>Overview</h2>
+          <StartChecklist
+            experienceId={experience.id}
+            published={published}
+            publicPath={visitorArPath(experience.id)}
+            dirty={dirty}
+            displayName={owner?.brand.displayName ?? null}
+            brandLoaded={owner !== null}
+            parts={sampleParts}
+            isSeed={experience.id === DEFAULT_EXPERIENCE_ID}
+            onOpenAssets={() => setTab('assets')}
+          />
           <p className={styles.status}>
             Publish copies the draft to the visitor WebAR package (Blob). Aura
             Lenses still uses prepare-lenses / external API.

@@ -1,0 +1,40 @@
+.bar {
+  position: fixed;
+  z-index: 40;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  max-width: min(28rem, calc(100% - 11.5rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(16, 16, 20, 0.88);
+  color: #eff1f9;
+  font-family: var(--font-inter), 'Avenir Next', 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.bar p {
+  margin: 0;
+}
+
+.bar a {
+  color: #24d8da;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bar a:hover {
+  text-decoration: underline;
+}
+
+:global(html[data-theme='light']) .bar {
+  background: rgba(255, 255, 255, 0.94);
+  color: #101014;
+}
+
+:global(html[data-theme='light']) .bar a {
+  color: #0b8a8d;
+}
