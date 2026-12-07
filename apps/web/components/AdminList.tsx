@@ -28,14 +28,28 @@ type ExperienceIndexItem = {
   brandChanged: boolean;
 };
 
-export default function AdminList() {
+export type AdminListInitialData = {
+  experiences: ExperienceIndexItem[];
+  blobConfigured: boolean;
+  isAdmin: boolean;
+};
+
+export default function AdminList({
+  initialData,
+}: {
+  initialData?: AdminListInitialData;
+}) {
   const router = useRouter();
-  const [items, setItems] = useState<ExperienceIndexItem[]>([]);
-  const [blobConfigured, setBlobConfigured] = useState<boolean | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [items, setItems] = useState<ExperienceIndexItem[]>(
+    initialData?.experiences ?? []
+  );
+  const [blobConfigured, setBlobConfigured] = useState<boolean | null>(
+    initialData ? initialData.blobConfigured : null
+  );
+  const [loaded, setLoaded] = useState(!!initialData);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(initialData?.isAdmin ?? false);
   const [title, setTitle] = useState('');
   const [id, setId] = useState('');
   const [slugEdited, setSlugEdited] = useState(false);
@@ -52,6 +66,7 @@ export default function AdminList() {
   }, []);
 
   useEffect(() => {
+    if (initialData) return;
     let cancelled = false;
     fetch('/api/admin/experiences')
       .then(async (res) => {
@@ -75,7 +90,7 @@ export default function AdminList() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialData]);
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();

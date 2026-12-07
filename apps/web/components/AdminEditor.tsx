@@ -157,30 +157,57 @@ function newTypedNodeId(nodes: MuralNode[], prefix: string): string {
   return `${prefix}-${n}`;
 }
 
+export type AdminEditorInitialData = {
+  experience: GalleryExperience;
+  revision: string | null;
+  status: StoreStatus;
+  warning: string | null;
+};
+
+function initialPinView(
+  experience: GalleryExperience | undefined,
+  pinId: string | null
+): 'finished' | 'raw' {
+  if (!experience || !pinId) return 'finished';
+  const pin = (experience.gallery.pins ?? []).find((p) => p.id === pinId);
+  if (pin && pinForm(pin) !== 'both') return pinForm(pin) as 'finished' | 'raw';
+  return 'finished';
+}
+
 export default function AdminEditor({
   experienceId,
   initialTab = 'overview',
   initialPinId = null,
+  initialData,
 }: {
   experienceId: string;
   initialTab?: Tab;
   initialPinId?: string | null;
+  initialData?: AdminEditorInitialData;
 }) {
   const router = useRouter();
   const [tab, setTabState] = useState<Tab>(initialTab);
   const [experience, setExperienceState] = useState<GalleryExperience | null>(
-    null
+    initialData?.experience ?? null
   );
   const [publishOverride, setPublishOverride] = useState(false);
   /** JSON of the last loaded or saved draft; drives the unsaved indicator. */
-  const [savedJson, setSavedJson] = useState<string | null>(null);
-  const [status, setStatus] = useState<StoreStatus | null>(null);
-  const [warning, setWarning] = useState<string | null>(null);
+  const [savedJson, setSavedJson] = useState<string | null>(
+    initialData ? JSON.stringify(initialData.experience) : null
+  );
+  const [status, setStatus] = useState<StoreStatus | null>(
+    initialData?.status ?? null
+  );
+  const [warning, setWarning] = useState<string | null>(
+    initialData?.warning ?? null
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(initialPinId);
-  const [pinView, setPinView] = useState<'finished' | 'raw'>('finished');
+  const [pinView, setPinView] = useState<'finished' | 'raw'>(() =>
+    initialPinView(initialData?.experience, initialPinId)
+  );
   const [modelLuminance, setModelLuminance] = useState<number | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const isSeedExperience = experienceId === DEFAULT_EXPERIENCE_ID;
@@ -188,7 +215,7 @@ export default function AdminEditor({
   const setExperience = setExperienceState;
 
   /** Blob ETag of the draft this editor is based on; sent as baseRevision. */
-  const revisionRef = useRef<string | null>(null);
+  const revisionRef = useRef<string | null>(initialData?.revision ?? null);
   /** Another device saved the draft while this tab had unsaved edits. */
   const [conflict, setConflict] = useState(false);
   const [owner, setOwner] = useState<{
@@ -288,6 +315,7 @@ export default function AdminEditor({
   }, [qs, applyServerExperience]);
 
   useEffect(() => {
+    if (initialData) return;
     let cancelled = false;
     fetch(`/api/admin/experience${qs}`)
       .then(async (res) => {
@@ -312,7 +340,7 @@ export default function AdminEditor({
     return () => {
       cancelled = true;
     };
-  }, [qs, applyServerExperience, initialPinId]);
+  }, [qs, applyServerExperience, initialPinId, initialData]);
 
   // Pick up pins placed on a phone when the artist comes back to this tab.
   useEffect(() => {
