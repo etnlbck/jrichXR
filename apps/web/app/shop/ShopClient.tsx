@@ -3,6 +3,7 @@
 import type { ResolvedBrand } from '@jrichforms/experience';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+import { ShopGridSkeleton } from '@/components/Skeleton';
 import { brandStyle } from '@/lib/brand-style';
 import styles from './shop.module.css';
 
@@ -234,9 +235,7 @@ export default function ShopClient({
         </p>
       </header>
 
-      {state === 'loading' && (
-        <p className={styles.status}>Loading products…</p>
-      )}
+      {state === 'loading' && <ShopGridSkeleton />}
 
       {state === 'unavailable' && (
         <div className={styles.emptyState}>

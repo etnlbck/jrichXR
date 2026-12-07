@@ -25,6 +25,7 @@ import {
   type CameraStatus,
   type XrIssue,
 } from '@/lib/xr-boot';
+import { ArGateSkeleton } from '@/components/Skeleton';
 import XrIssueSheet from '@/components/XrIssueSheet';
 import ar from './ArExperience.module.css';
 import styles from './PinArPlacer.module.css';
@@ -438,11 +439,14 @@ export default function PinArPlacer({
       )}
 
       {showLoading && (
-        <div className={ar.loading} role="status" aria-live="polite">
-          <div className={ar.loadingPulse} />
-          <p>
-            {askingCamera ? 'Allow camera access when your browser asks' : 'Loading the draft…'}
-          </p>
+        <div className={ar.loading}>
+          <ArGateSkeleton
+            message={
+              askingCamera
+                ? 'Allow camera access when your browser asks'
+                : 'Loading the draft…'
+            }
+          />
         </div>
       )}
 

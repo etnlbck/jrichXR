@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import AdminTooltip, { FieldLabel } from '@/components/AdminTooltip';
+import { ExperiencesListSkeleton } from '@/components/Skeleton';
 import styles from '@/app/admin/admin.module.css';
 import {
   DEFAULT_EXPERIENCE_ID,
@@ -224,7 +225,7 @@ export default function AdminList() {
       {!isEmpty && (
       <section className={styles.panel}>
         {!loaded ? (
-          <p className={styles.status}>Loading…</p>
+          <ExperiencesListSkeleton />
         ) : (
           active.map((item) => (
             <div key={item.id} className={styles.listRow}>

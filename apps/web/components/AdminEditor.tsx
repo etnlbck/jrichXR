@@ -22,6 +22,7 @@ import {
 import AdminTooltip, { FieldLabel } from '@/components/AdminTooltip';
 import BrandFields from '@/components/BrandFields';
 import StartChecklist from '@/components/StartChecklist';
+import { EditorSkeleton } from '@/components/Skeleton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -682,7 +683,11 @@ export default function AdminEditor({
   if (!experience) {
     return (
       <div className={styles.shell}>
-        <p className={styles.status}>{error || 'Loading…'}</p>
+        {error ? (
+          <p className={styles.status}>{error}</p>
+        ) : (
+          <EditorSkeleton />
+        )}
       </div>
     );
   }
