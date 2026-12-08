@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AdminTooltip, { FieldLabel } from '@/components/AdminTooltip';
 import BrandFields from '@/components/BrandFields';
+import { BrandSkeleton } from '@/components/Skeleton';
 import styles from '@/app/admin/admin.module.css';
 
 type ListedExperience = {
@@ -172,7 +173,11 @@ export default function BrandEditor({ userId, isAdmin, currentUserId }: Props) {
   if (!brand) {
     return (
       <div className={styles.shell}>
-        <p className={styles.status}>{error || 'Loading…'}</p>
+        {error ? (
+          <p className={styles.status}>{error}</p>
+        ) : (
+          <BrandSkeleton />
+        )}
       </div>
     );
   }

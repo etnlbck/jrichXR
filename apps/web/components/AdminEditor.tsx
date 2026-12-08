@@ -21,6 +21,8 @@ import {
 } from '@jrichforms/experience';
 import AdminTooltip, { FieldLabel } from '@/components/AdminTooltip';
 import BrandFields from '@/components/BrandFields';
+import StartChecklist from '@/components/StartChecklist';
+import { EditorSkeleton } from '@/components/Skeleton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -42,6 +44,7 @@ import {
 import { colorLuminance, PIN_COLOR_PRESETS } from '@/lib/pin-color';
 import { newPinId, PIN_FORM_LABEL } from '@/lib/pins';
 import { getPublishReadiness } from '@/lib/publish-readiness';
+import { samplePieceParts } from '@/lib/sample-piece';
 
 /** Matches the `.pinLayout` two-column breakpoint in admin.module.css. */
 const SINGLE_COLUMN_QUERY = '(max-width: 899px)';
@@ -154,30 +157,57 @@ function newTypedNodeId(nodes: MuralNode[], prefix: string): string {
   return `${prefix}-${n}`;
 }
 
+export type AdminEditorInitialData = {
+  experience: GalleryExperience;
+  revision: string | null;
+  status: StoreStatus;
+  warning: string | null;
+};
+
+function initialPinView(
+  experience: GalleryExperience | undefined,
+  pinId: string | null
+): 'finished' | 'raw' {
+  if (!experience || !pinId) return 'finished';
+  const pin = (experience.gallery.pins ?? []).find((p) => p.id === pinId);
+  if (pin && pinForm(pin) !== 'both') return pinForm(pin) as 'finished' | 'raw';
+  return 'finished';
+}
+
 export default function AdminEditor({
   experienceId,
   initialTab = 'overview',
   initialPinId = null,
+  initialData,
 }: {
   experienceId: string;
   initialTab?: Tab;
   initialPinId?: string | null;
+  initialData?: AdminEditorInitialData;
 }) {
   const router = useRouter();
   const [tab, setTabState] = useState<Tab>(initialTab);
   const [experience, setExperienceState] = useState<GalleryExperience | null>(
-    null
+    initialData?.experience ?? null
   );
   const [publishOverride, setPublishOverride] = useState(false);
   /** JSON of the last loaded or saved draft; drives the unsaved indicator. */
-  const [savedJson, setSavedJson] = useState<string | null>(null);
-  const [status, setStatus] = useState<StoreStatus | null>(null);
-  const [warning, setWarning] = useState<string | null>(null);
+  const [savedJson, setSavedJson] = useState<string | null>(
+    initialData ? JSON.stringify(initialData.experience) : null
+  );
+  const [status, setStatus] = useState<StoreStatus | null>(
+    initialData?.status ?? null
+  );
+  const [warning, setWarning] = useState<string | null>(
+    initialData?.warning ?? null
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(initialPinId);
-  const [pinView, setPinView] = useState<'finished' | 'raw'>('finished');
+  const [pinView, setPinView] = useState<'finished' | 'raw'>(() =>
+    initialPinView(initialData?.experience, initialPinId)
+  );
   const [modelLuminance, setModelLuminance] = useState<number | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const isSeedExperience = experienceId === DEFAULT_EXPERIENCE_ID;
@@ -185,7 +215,7 @@ export default function AdminEditor({
   const setExperience = setExperienceState;
 
   /** Blob ETag of the draft this editor is based on; sent as baseRevision. */
-  const revisionRef = useRef<string | null>(null);
+  const revisionRef = useRef<string | null>(initialData?.revision ?? null);
   /** Another device saved the draft while this tab had unsaved edits. */
   const [conflict, setConflict] = useState(false);
   const [owner, setOwner] = useState<{
@@ -285,6 +315,7 @@ export default function AdminEditor({
   }, [qs, applyServerExperience]);
 
   useEffect(() => {
+    if (initialData) return;
     let cancelled = false;
     fetch(`/api/admin/experience${qs}`)
       .then(async (res) => {
@@ -309,7 +340,7 @@ export default function AdminEditor({
     return () => {
       cancelled = true;
     };
-  }, [qs, applyServerExperience, initialPinId]);
+  }, [qs, applyServerExperience, initialPinId, initialData]);
 
   // Pick up pins placed on a phone when the artist comes back to this tab.
   useEffect(() => {
@@ -680,7 +711,11 @@ export default function AdminEditor({
   if (!experience) {
     return (
       <div className={styles.shell}>
-        <p className={styles.status}>{error || 'Loading…'}</p>
+        {error ? (
+          <p className={styles.status}>{error}</p>
+        ) : (
+          <EditorSkeleton />
+        )}
       </div>
     );
   }
@@ -706,6 +741,8 @@ export default function AdminEditor({
       ? 'Unsaved changes'
       : (message ?? 'All changes saved');
   const readiness = getPublishReadiness(experience);
+  const sampleParts = samplePieceParts(experience);
+  const published = status?.hasPublished === true;
   const TABS = ALL_TABS.filter(([id]) => {
     if (experience.kind === 'experience' && id === 'provenance') return false;
     return true;
@@ -777,21 +814,35 @@ export default function AdminEditor({
         </div>
         <div className={styles.actions}>
           <AdminTooltip
-            about="Preview in AR"
-            label="Opens the public AR URL. You see the last published package, not unsaved draft edits."
+            about="Look in 3D"
+            label="Opens the last saved draft on this computer. Visitors see the piece on a phone after you publish."
           >
-            <a
-              className={styles.btn}
-              href={visitorArPath(experienceId)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Preview in AR
+            <a className={styles.btn} href={`/admin/preview/${experienceId}`}>
+              Look in 3D
             </a>
           </AdminTooltip>
+          {published && (
+            <AdminTooltip
+              about="Open published"
+              label="The live public URL. Visitors see this package, not unsaved draft edits."
+            >
+              <a
+                className={styles.btn}
+                href={visitorArPath(experienceId)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open published
+              </a>
+            </AdminTooltip>
+          )}
           <AdminTooltip
             about="Print marker"
-            label="Printable image target for this piece. Place it beside the work, then aim the phone at it."
+            label={
+              sampleParts.includes('marker')
+                ? 'Prints the marker image. This draft still uses the sample marker.'
+                : 'Printable image target for this piece. Place it beside the work, then aim the phone at it.'
+            }
           >
             <a
               className={styles.btn}
@@ -856,6 +907,17 @@ export default function AdminEditor({
       {activeTab === 'overview' && (
         <section className={styles.panel}>
           <h2 className={styles.sectionTitle}>Overview</h2>
+          <StartChecklist
+            experienceId={experience.id}
+            published={published}
+            publicPath={visitorArPath(experience.id)}
+            dirty={dirty}
+            displayName={owner?.brand.displayName ?? null}
+            brandLoaded={owner !== null}
+            parts={sampleParts}
+            isSeed={experience.id === DEFAULT_EXPERIENCE_ID}
+            onOpenAssets={() => setTab('assets')}
+          />
           <p className={styles.status}>
             Publish copies the draft to the visitor WebAR package (Blob). Aura
             Lenses still uses prepare-lenses / external API.
@@ -910,7 +972,7 @@ export default function AdminEditor({
             <p className={styles.status}>
               {isSeedExperience
                 ? 'Reset replaces the draft with the repo seed.'
-                : 'Reset replaces the draft with a fresh Untitled No. 7 clone. Archive hides the piece from visitors.'}
+                : 'Reset replaces the draft with a fresh template clone. Archive hides the piece from visitors.'}
             </p>
             <div className={styles.actions}>
               <button
@@ -921,7 +983,7 @@ export default function AdminEditor({
                   const ok = confirm(
                     isSeedExperience
                       ? 'Replace draft with repo seed?'
-                      : 'Replace draft with a fresh Untitled No. 7 clone?'
+                      : 'Replace draft with a fresh template clone?'
                   );
                   if (ok) void seed(true);
                 }}

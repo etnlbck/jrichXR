@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import AdminTooltip from '@/components/AdminTooltip';
+import { TestersListSkeleton } from '@/components/Skeleton';
 import styles from '@/app/admin/admin.module.css';
 
 type TesterRow = {
@@ -78,9 +79,7 @@ export default function AdminTesters() {
       ) : null}
 
       <section className={styles.panel}>
-        {testers === null && !error ? (
-          <p className={styles.status}>Loading…</p>
-        ) : null}
+        {testers === null && !error ? <TestersListSkeleton /> : null}
         {testers?.length === 0 ? (
           <p className={styles.status}>No tester signups yet.</p>
         ) : null}

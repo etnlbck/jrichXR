@@ -20,6 +20,17 @@ const RESERVED = new Set([
   'thanks',
 ]);
 
+/** URL slug derived from a piece title. Empty when the title has no letters or numbers. */
+export function slugFromTitle(title: string): string {
+  return title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64);
+}
+
 export function isValidExperienceId(id: string): boolean {
   return SLUG.test(id) && !RESERVED.has(id);
 }

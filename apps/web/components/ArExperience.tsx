@@ -27,6 +27,7 @@ import {
 } from '@/lib/xr-boot';
 import type { UiState } from '@/lib/types';
 import DesktopGate from './DesktopGate';
+import { ArGateSkeleton } from './Skeleton';
 import XrIssueSheet from './XrIssueSheet';
 import styles from './ArExperience.module.css';
 
@@ -617,19 +618,15 @@ export default function ArExperience({
       )}
 
       {loadingFade !== 'gone' && (
-        <div
-          className={`${styles.loading} ${fadeClass(loadingFade)}`}
-          role="status"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          {logo}
-          <div className={styles.loadingPulse} />
-          <p>
-            {askingCamera
-              ? 'Allow camera access when your browser asks'
-              : brand.loadingText}
-          </p>
+        <div className={`${styles.loading} ${fadeClass(loadingFade)}`}>
+          <ArGateSkeleton
+            logo={logo}
+            message={
+              askingCamera
+                ? 'Allow camera access when your browser asks'
+                : brand.loadingText
+            }
+          />
         </div>
       )}
 

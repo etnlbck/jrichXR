@@ -17,9 +17,14 @@ export default function MarketingLayout({
             alt="TagXR"
           />
         </Link>
-        <Link href="/test" className={styles.navCta}>
-          Join the test
-        </Link>
+        <div className={styles.navActions}>
+          <Link href="/admin" className={styles.navLink}>
+            Studio
+          </Link>
+          <Link href="/test" className={styles.navCta}>
+            Join the test
+          </Link>
+        </div>
       </header>
       <div className={styles.main}>{children}</div>
       <footer className={styles.footer}>

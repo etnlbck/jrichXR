@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import AdminTooltip from '@/components/AdminTooltip';
+import { UsersListSkeleton } from '@/components/Skeleton';
 import styles from '@/app/admin/admin.module.css';
 
 type Role = 'admin' | 'artist' | null;
@@ -104,7 +105,7 @@ export default function AdminUsers() {
       {message && <p className={styles.ok}>{message}</p>}
 
       <section className={styles.panel}>
-        {users === null && !error && <p className={styles.status}>Loading…</p>}
+        {users === null && !error && <UsersListSkeleton />}
         {users?.length === 0 && <p className={styles.status}>No users yet.</p>}
         {users?.map((user) => {
           const isSelf = user.id === currentUserId;

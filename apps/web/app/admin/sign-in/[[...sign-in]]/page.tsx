@@ -21,7 +21,9 @@ export default function AdminSignInPage() {
             aria-hidden="true"
           />
         </h1>
-        <p className={styles.sub}>Artist studio, sign in to create experiences</p>
+        <p className={styles.sub}>
+          Name a piece, look at it in 3D, then publish to open it on a phone.
+        </p>
         <SignIn />
       </div>
     </div>
